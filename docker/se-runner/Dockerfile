@@ -88,14 +88,16 @@ RUN ln -sfn /app/node_modules /node_modules
 # scoped to ONLY the software-engineer module: this image carries the Agent
 # SDK + SE deps and nothing from any other module.
 COPY docker/api/entrypoint.sh /docker-entrypoint.sh
+COPY docker/shared/git-auth.sh /docker/shared/git-auth.sh
 COPY docker/shared/aggregate-module-deps.mjs /docker/shared/aggregate-module-deps.mjs
 RUN chmod +x /docker-entrypoint.sh && mkdir -p /tmp/module-repos
 
 ARG BUILD_TIME_MODULE_SOURCES="https://github.com/gatewaze/gatewaze-modules.git#branch=main&path=modules"
-ARG BUILD_TIME_GITHUB_TOKEN=""
 ENV BUILD_TIME_MODULE_SOURCES=$BUILD_TIME_MODULE_SOURCES
-RUN if [ -n "$BUILD_TIME_GITHUB_TOKEN" ]; then \
-      git config --global url."https://x-token:${BUILD_TIME_GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"; \
+RUN --mount=type=secret,id=github_token \
+    tok="$(cat /run/secrets/github_token 2>/dev/null || true)"; \
+    if [ -n "$tok" ]; then \
+      export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.https://x-token:${tok}@github.com/.insteadOf" GIT_CONFIG_VALUE_0="https://github.com/"; \
     fi; \
     mkdir -p /app/.gatewaze-modules; \
     IFS=','; \

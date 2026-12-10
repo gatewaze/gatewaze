@@ -5,8 +5,8 @@ echo "[portal] Starting portal container..."
 
 # Configure git authentication if a token is provided. Needed to clone
 # private premium module repos.
+. /docker/shared/git-auth.sh
 if [ -n "$GITHUB_TOKEN" ]; then
-  git config --global url."https://x-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
   echo "[portal] Git authentication configured"
 fi
 

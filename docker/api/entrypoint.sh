@@ -2,9 +2,7 @@
 set -e
 
 # Configure git authentication if GITHUB_TOKEN is set
-if [ -n "$GITHUB_TOKEN" ]; then
-  git config --global url."https://x-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
-fi
+. /docker/shared/git-auth.sh
 
 # Process MODULE_SOURCES (comma-separated). Each entry is either a git
 # URL (optionally `#branch=main&path=modules`) or a local absolute path

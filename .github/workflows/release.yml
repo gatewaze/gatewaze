@@ -169,10 +169,12 @@ jobs:
             ghcr.io/gatewaze/${{ matrix.image }}:${{ steps.version.outputs.VERSION }}
             ghcr.io/gatewaze/${{ matrix.image }}:latest
           no-cache: ${{ matrix.no_cache || false }}
-          # Empty lines are dropped by the action's list parser, so an image
-          # that needs neither arg passes none.
+          # The module PAT is a BuildKit secret, not a build arg, so it is not
+          # recorded in the image history. Empty lines are dropped by the
+          # action's list parser, so an image without `pat` passes none.
+          secrets: |
+            ${{ matrix.pat && format('github_token={0}', secrets.GH_PAT_MODULES) || '' }}
           build-args: |
-            ${{ matrix.pat && format('BUILD_TIME_GITHUB_TOKEN={0}', secrets.GH_PAT_MODULES) || '' }}
             ${{ matrix.image == 'admin' && format('ADMIN_IMAGE_VERSION={0}', steps.version.outputs.VERSION) || '' }}
 
       # SLSA build provenance (build level 2): keyless, signed, tied to

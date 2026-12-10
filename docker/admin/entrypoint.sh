@@ -4,8 +4,8 @@ set -e
 echo "[admin] Starting admin container..."
 
 # Configure git authentication if GITHUB_TOKEN is set
+. /docker/shared/git-auth.sh
 if [ -n "$GITHUB_TOKEN" ]; then
-  git config --global url."https://x-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
   echo "[admin] Git authentication configured"
 fi
 

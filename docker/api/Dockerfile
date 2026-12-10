@@ -152,6 +152,7 @@ RUN mkdir -p /app/.gatewaze-modules /app/data /tmp/module-repos /var/lib/gatewaz
 
 # Copy entrypoint script (clones additional module repos at startup)
 COPY docker/api/entrypoint.sh /docker-entrypoint.sh
+COPY docker/shared/git-auth.sh /docker/shared/git-auth.sh
 COPY docker/shared/aggregate-module-deps.mjs /docker/shared/aggregate-module-deps.mjs
 RUN chmod +x /docker-entrypoint.sh
 
@@ -184,16 +185,16 @@ RUN chmod +x /docker-entrypoint.sh
 # Wrap in `|| (...)` so a private-repo clone failure during build
 # doesn't abort the image — same defence as docker/admin/Dockerfile.
 ARG BUILD_TIME_MODULE_SOURCES="https://github.com/gatewaze/gatewaze-modules.git#branch=main&path=modules,https://github.com/gatewaze/lf-gatewaze-modules.git#branch=main&path=modules"
-ARG BUILD_TIME_GITHUB_TOKEN=""
 ENV BUILD_TIME_MODULE_SOURCES=$BUILD_TIME_MODULE_SOURCES
-RUN MODULE_SOURCES="$BUILD_TIME_MODULE_SOURCES" \
-    GITHUB_TOKEN="$BUILD_TIME_GITHUB_TOKEN" \
+RUN --mount=type=secret,id=github_token \
+    MODULE_SOURCES="$BUILD_TIME_MODULE_SOURCES" \
+    GITHUB_TOKEN="$(cat /run/secrets/github_token 2>/dev/null || true)" \
     PREBUILD=1 \
     /docker-entrypoint.sh \
   || echo "[api] PREBUILD failed — runtime entrypoint will fall through to slow install path"
 
 # Runs as root: the entrypoint creates symlinks under / for cloned module
-# repos and writes .gitconfig. Restrict via the chart's api.securityContext
+# repos. Restrict via the chart's api.securityContext
 # if your threat model requires it (will need companion app changes).
 
 EXPOSE 3002

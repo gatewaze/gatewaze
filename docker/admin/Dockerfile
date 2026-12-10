@@ -30,6 +30,7 @@ RUN mkdir -p /usr/share/nginx/html
 
 # Copy entrypoint script
 COPY docker/admin/entrypoint.sh /docker-entrypoint.sh
+COPY docker/shared/git-auth.sh /docker/shared/git-auth.sh
 RUN chmod +x /docker-entrypoint.sh
 
 # Pre-build the admin bundle at image build time using a SUPERSET of
@@ -44,7 +45,6 @@ RUN chmod +x /docker-entrypoint.sh
 # fast cold-starts → faster recovery from node failures → less time
 # in unhealthy state when the cluster has issues.
 ARG BUILD_TIME_MODULE_SOURCES="https://github.com/gatewaze/gatewaze-modules.git#branch=main&path=modules,https://github.com/gatewaze/lf-gatewaze-modules.git#branch=main&path=modules"
-ARG BUILD_TIME_GITHUB_TOKEN=""
 # Hosted embed baked alongside the admin bundle (served at /embed/). The
 # runtime ADMIN_EMBED_MODULES must match this list exactly for the baked
 # copy to be served; a different list is only built on the slow path (a
@@ -62,8 +62,9 @@ ENV ADMIN_NODE_HEAP_MB=4608
 # any other prebuild error doesn't abort the image build — the runtime
 # entrypoint will fall back to a full rebuild on pod start, exactly
 # the same behaviour as before the prebuild was added.
-RUN MODULE_SOURCES="$BUILD_TIME_MODULE_SOURCES" \
-    GITHUB_TOKEN="$BUILD_TIME_GITHUB_TOKEN" \
+RUN --mount=type=secret,id=github_token \
+    MODULE_SOURCES="$BUILD_TIME_MODULE_SOURCES" \
+    GITHUB_TOKEN="$(cat /run/secrets/github_token 2>/dev/null || true)" \
     ADMIN_EMBED_MODULES="$BUILD_TIME_EMBED_MODULES" \
     PREBUILD=1 \
     /docker-entrypoint.sh && \

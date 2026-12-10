@@ -118,6 +118,20 @@ build` (delete every `node_modules` first, since an incremental install can
 keep an old hoist and hide the failure). The `Portal build` CI job does a
 clean install for this reason.
 
+## Why node-ical is pinned to 0.20.0
+
+The root `package.json` has the override `"node-ical@^0.20.1": "0.20.0"`.
+It is not a security fix, so `pnpm audit` still passes without it.
+
+The `scrapers` module in gatewaze-modules declares `node-ical` `^0.20.1`.
+For a 0.x version, that range allows only 0.20.1 and later 0.20 releases.
+Version 0.20.1 was removed from npm in December 2026
+(jens-maus/node-ical#616), and there is no later 0.20 release. Without the
+override, every fresh install fails with a 404 on the 0.20.1 tarball. The
+`Portal build` CI job is the first place this shows up.
+
+Remove the override once `scrapers` depends on a published version.
+
 ## pnpm overrides (root `package.json`)
 
 ```json

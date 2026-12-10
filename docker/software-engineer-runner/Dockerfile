@@ -72,6 +72,7 @@ RUN mkdir -p /opt/se-claude/plugins/cache
 # symlinks them under / before CMD, so `import '/gatewaze-modules/modules/software-engineer/...'`
 # resolves. The runner only needs the module repo(s) that provide software-engineer.
 COPY docker/api/entrypoint.sh /docker-entrypoint.sh
+COPY docker/shared/git-auth.sh /docker/shared/git-auth.sh
 COPY docker/shared/aggregate-module-deps.mjs /docker/shared/aggregate-module-deps.mjs
 RUN chmod +x /docker-entrypoint.sh && mkdir -p /tmp/module-repos
 

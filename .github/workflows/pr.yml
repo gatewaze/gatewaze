@@ -181,6 +181,19 @@ jobs:
       - name: scripts/audit-shell-calls.ts
         run: pnpm exec tsx scripts/audit-shell-calls.ts
 
+  # Checks the git auth block the admin, api and portal entrypoints source
+  # (docker/shared/git-auth.sh): it rewrites github.com URLs with the token,
+  # keeps existing GIT_CONFIG_*, writes nothing to disk, and ships in every
+  # image that uses those entrypoints. Needs only git and sh.
+  git-auth:
+    name: Git auth block
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: docker/shared/git-auth.test.sh
+        run: sh docker/shared/git-auth.test.sh
+
   audit:
     name: pnpm audit (high+)
     needs: [setup]
@@ -234,7 +247,8 @@ jobs:
     # until then the build + E2E steps are continue-on-error so this job doesn't wall a PR.
     name: Playwright
     needs: [setup]
-    runs-on: ubuntu-latest
+    # ubuntu-latest is now 26.04, which Playwright 1.58 cannot install browsers on.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
