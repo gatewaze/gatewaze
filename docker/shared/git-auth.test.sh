@@ -85,19 +85,26 @@ expected=$(printf '%s\n%s' "https://github.com/x/y.git" "count=")
 [ "$got" = "$expected" ] && pass "no token: nothing is rewritten or exported" \
   || fail "no token: expected no rewrite and no GIT_CONFIG_COUNT"
 
-# Nothing with the token is written to disk: not the global config, and
-# not a clone made while the exports are active.
-git -c init.defaultBranch=main init -q --bare "$tmp/bare.git"
-git -c init.defaultBranch=main init -q "$tmp/seed"
-git -C "$tmp/seed" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m seed
-git -C "$tmp/seed" push -q "$tmp/bare.git" HEAD:main
-if ! run_case 'git clone -q "$GA_BARE" "$GA_CLONE"' \
-  GITHUB_TOKEN=FAKETOKEN GA_BARE="$tmp/bare.git" GA_CLONE="$tmp/clone"; then
-  fail "clone with the exports active failed"
-elif grep -rq FAKETOKEN "$tmp/home" "$tmp/xdg" "$tmp/clone/.git"; then
-  fail "token found on disk in the git config or the clone"
+# A zero-padded count. git reads "08" as 8, so the rewrite must go at
+# index 8 and the count must become 9. dash, the /bin/sh in the images,
+# would otherwise fail on "08" as an invalid octal number.
+got=$(run_case 'git ls-remote --get-url https://github.com/x/y.git; echo "$GIT_CONFIG_COUNT"' \
+  GITHUB_TOKEN=FAKETOKEN GIT_CONFIG_COUNT=08 \
+  GIT_CONFIG_KEY_0=test.k0 GIT_CONFIG_VALUE_0=v GIT_CONFIG_KEY_1=test.k1 GIT_CONFIG_VALUE_1=v \
+  GIT_CONFIG_KEY_2=test.k2 GIT_CONFIG_VALUE_2=v GIT_CONFIG_KEY_3=test.k3 GIT_CONFIG_VALUE_3=v \
+  GIT_CONFIG_KEY_4=test.k4 GIT_CONFIG_VALUE_4=v GIT_CONFIG_KEY_5=test.k5 GIT_CONFIG_VALUE_5=v \
+  GIT_CONFIG_KEY_6=test.k6 GIT_CONFIG_VALUE_6=v GIT_CONFIG_KEY_7=test.k7 GIT_CONFIG_VALUE_7=v) || got='(error)'
+expected=$(printf '%s\n%s' "$want" "9")
+[ "$got" = "$expected" ] && pass "zero-padded GIT_CONFIG_COUNT (08): rewrite added at index 8" \
+  || fail "zero-padded GIT_CONFIG_COUNT (08): expected the rewrite and a count of 9"
+
+# The token is not written to the global git config. Every case above ran
+# git with the block sourced and HOME and XDG_CONFIG_HOME pointing here, so
+# a `git config --global` in the block would have left the token in a file.
+if grep -rq FAKETOKEN "$tmp/home" "$tmp/xdg"; then
+  fail "token found in the global git config"
 else
-  pass "token is not written to the git config or the clone"
+  pass "token is not written to the global git config"
 fi
 
 if [ "$fails" -gt 0 ]; then

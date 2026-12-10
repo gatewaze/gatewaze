@@ -13,6 +13,11 @@
 # http.proxy) is kept.
 if [ -n "$GITHUB_TOKEN" ]; then
   _git_auth_n="${GIT_CONFIG_COUNT:-0}"
+  # Strip leading zeros. git reads "08" as 8, but dash arithmetic treats a
+  # leading zero as octal and fails on "08", and the key name must be
+  # GIT_CONFIG_KEY_8, not GIT_CONFIG_KEY_08.
+  _git_auth_n="${_git_auth_n#"${_git_auth_n%%[!0]*}"}"
+  _git_auth_n="${_git_auth_n:-0}"
   export "GIT_CONFIG_KEY_${_git_auth_n}=url.https://x-token:${GITHUB_TOKEN}@github.com/.insteadOf"
   export "GIT_CONFIG_VALUE_${_git_auth_n}=https://github.com/"
   export GIT_CONFIG_COUNT=$((_git_auth_n + 1))
