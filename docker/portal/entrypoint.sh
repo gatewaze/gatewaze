@@ -5,13 +5,8 @@ echo "[portal] Starting portal container..."
 
 # Configure git authentication if a token is provided. Needed to clone
 # private premium module repos.
+. /docker/shared/git-auth.sh
 if [ -n "$GITHUB_TOKEN" ]; then
-  # Env vars, not `git config --global`, so the token is never written to disk.
-  # Append at the next index so GIT_CONFIG_* set through extraEnvFrom is kept.
-  n="${GIT_CONFIG_COUNT:-0}"
-  export "GIT_CONFIG_KEY_${n}=url.https://x-token:${GITHUB_TOKEN}@github.com/.insteadOf"
-  export "GIT_CONFIG_VALUE_${n}=https://github.com/"
-  export GIT_CONFIG_COUNT=$((n + 1))
   echo "[portal] Git authentication configured"
 fi
 

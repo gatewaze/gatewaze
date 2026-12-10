@@ -181,6 +181,19 @@ jobs:
       - name: scripts/audit-shell-calls.ts
         run: pnpm exec tsx scripts/audit-shell-calls.ts
 
+  # Checks the git auth block the admin, api and portal entrypoints source
+  # (docker/shared/git-auth.sh): it rewrites github.com URLs with the token,
+  # keeps existing GIT_CONFIG_*, writes nothing to disk, and ships in every
+  # image that uses those entrypoints. Needs only git and sh.
+  git-auth:
+    name: Git auth block
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: docker/shared/git-auth.test.sh
+        run: sh docker/shared/git-auth.test.sh
+
   audit:
     name: pnpm audit (high+)
     needs: [setup]

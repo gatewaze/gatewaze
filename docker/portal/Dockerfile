@@ -48,6 +48,7 @@ RUN pnpm --filter shared build
 RUN mkdir -p /tmp/module-repos /app/packages/portal/.next
 
 COPY docker/portal/entrypoint.sh /docker-entrypoint.sh
+COPY docker/shared/git-auth.sh /docker/shared/git-auth.sh
 COPY docker/shared/aggregate-module-deps.mjs /docker/shared/aggregate-module-deps.mjs
 RUN chmod +x /docker-entrypoint.sh
 

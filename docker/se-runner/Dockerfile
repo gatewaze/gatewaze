@@ -88,6 +88,7 @@ RUN ln -sfn /app/node_modules /node_modules
 # scoped to ONLY the software-engineer module: this image carries the Agent
 # SDK + SE deps and nothing from any other module.
 COPY docker/api/entrypoint.sh /docker-entrypoint.sh
+COPY docker/shared/git-auth.sh /docker/shared/git-auth.sh
 COPY docker/shared/aggregate-module-deps.mjs /docker/shared/aggregate-module-deps.mjs
 RUN chmod +x /docker-entrypoint.sh && mkdir -p /tmp/module-repos
 

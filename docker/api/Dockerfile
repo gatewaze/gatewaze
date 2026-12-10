@@ -152,6 +152,7 @@ RUN mkdir -p /app/.gatewaze-modules /app/data /tmp/module-repos /var/lib/gatewaz
 
 # Copy entrypoint script (clones additional module repos at startup)
 COPY docker/api/entrypoint.sh /docker-entrypoint.sh
+COPY docker/shared/git-auth.sh /docker/shared/git-auth.sh
 COPY docker/shared/aggregate-module-deps.mjs /docker/shared/aggregate-module-deps.mjs
 RUN chmod +x /docker-entrypoint.sh
 

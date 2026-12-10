@@ -155,6 +155,7 @@ RUN ln -sfn /app/node_modules /node_modules && \
 # Without this the worker crashes on `import '/lf-gatewaze-modules/...'`
 # (or any other top-level module-repo path the modules register against).
 COPY docker/api/entrypoint.sh /docker-entrypoint.sh
+COPY docker/shared/git-auth.sh /docker/shared/git-auth.sh
 COPY docker/shared/aggregate-module-deps.mjs /docker/shared/aggregate-module-deps.mjs
 RUN chmod +x /docker-entrypoint.sh && mkdir -p /tmp/module-repos
 

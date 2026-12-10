@@ -2,14 +2,7 @@
 set -e
 
 # Configure git authentication if GITHUB_TOKEN is set
-if [ -n "$GITHUB_TOKEN" ]; then
-  # Env vars, not `git config --global`, so the token is never written to disk.
-  # Append at the next index so GIT_CONFIG_* set through extraEnvFrom is kept.
-  n="${GIT_CONFIG_COUNT:-0}"
-  export "GIT_CONFIG_KEY_${n}=url.https://x-token:${GITHUB_TOKEN}@github.com/.insteadOf"
-  export "GIT_CONFIG_VALUE_${n}=https://github.com/"
-  export GIT_CONFIG_COUNT=$((n + 1))
-fi
+. /docker/shared/git-auth.sh
 
 # Process MODULE_SOURCES (comma-separated). Each entry is either a git
 # URL (optionally `#branch=main&path=modules`) or a local absolute path

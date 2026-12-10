@@ -30,6 +30,7 @@ RUN mkdir -p /usr/share/nginx/html
 
 # Copy entrypoint script
 COPY docker/admin/entrypoint.sh /docker-entrypoint.sh
+COPY docker/shared/git-auth.sh /docker/shared/git-auth.sh
 RUN chmod +x /docker-entrypoint.sh
 
 # Pre-build the admin bundle at image build time using a SUPERSET of
