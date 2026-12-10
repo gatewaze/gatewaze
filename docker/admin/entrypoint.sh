@@ -5,7 +5,10 @@ echo "[admin] Starting admin container..."
 
 # Configure git authentication if GITHUB_TOKEN is set
 if [ -n "$GITHUB_TOKEN" ]; then
-  git config --global url."https://x-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
+  # Env vars, not `git config --global`, so the token is never written to disk.
+  export GIT_CONFIG_COUNT=1
+  export GIT_CONFIG_KEY_0="url.https://x-token:${GITHUB_TOKEN}@github.com/.insteadOf"
+  export GIT_CONFIG_VALUE_0="https://github.com/"
   echo "[admin] Git authentication configured"
 fi
 

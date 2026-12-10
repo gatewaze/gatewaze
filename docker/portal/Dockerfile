@@ -62,10 +62,11 @@ RUN chmod +x /docker-entrypoint.sh
 # breaks `next build` with MODULE_NOT_FOUND. Mirrors the api + worker
 # pattern (docker/api/Dockerfile, docker/worker/Dockerfile).
 ARG BUILD_TIME_MODULE_SOURCES="https://github.com/gatewaze/gatewaze-modules.git#branch=main&path=modules,https://github.com/gatewaze/lf-gatewaze-modules.git#branch=main&path=modules"
-ARG BUILD_TIME_GITHUB_TOKEN=""
 ENV BUILD_TIME_MODULE_SOURCES=$BUILD_TIME_MODULE_SOURCES
-RUN if [ -n "$BUILD_TIME_GITHUB_TOKEN" ]; then \
-      git config --global url."https://x-token:${BUILD_TIME_GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"; \
+RUN --mount=type=secret,id=github_token \
+    tok="$(cat /run/secrets/github_token 2>/dev/null || true)"; \
+    if [ -n "$tok" ]; then \
+      export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.https://x-token:${tok}@github.com/.insteadOf" GIT_CONFIG_VALUE_0="https://github.com/"; \
     fi; \
     mkdir -p /app/.gatewaze-modules; \
     IFS=','; \

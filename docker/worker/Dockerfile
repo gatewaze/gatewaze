@@ -174,14 +174,15 @@ RUN chmod +x /docker-entrypoint.sh && mkdir -p /tmp/module-repos
 # repo we didn't bake, its handlers will crash on first dispatch —
 # matches the api behaviour and is loud rather than silent.
 ARG BUILD_TIME_MODULE_SOURCES="https://github.com/gatewaze/gatewaze-modules.git#branch=main&path=modules,https://github.com/gatewaze/lf-gatewaze-modules.git#branch=main&path=modules"
-ARG BUILD_TIME_GITHUB_TOKEN=""
 # SE-runner split: the STANDARD worker image never bakes the software-engineer module's deps
 # (Agent SDK etc.) — those live only in the dedicated se-runner image (docker/se-runner/Dockerfile).
 # This keeps the worker image's dependency manifest equivalent to its pre-SE state.
 ARG MODULE_DEPS_EXCLUDE="software-engineer"
 ENV BUILD_TIME_MODULE_SOURCES=$BUILD_TIME_MODULE_SOURCES
-RUN if [ -n "$BUILD_TIME_GITHUB_TOKEN" ]; then \
-      git config --global url."https://x-token:${BUILD_TIME_GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"; \
+RUN --mount=type=secret,id=github_token \
+    tok="$(cat /run/secrets/github_token 2>/dev/null || true)"; \
+    if [ -n "$tok" ]; then \
+      export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.https://x-token:${tok}@github.com/.insteadOf" GIT_CONFIG_VALUE_0="https://github.com/"; \
     fi; \
     mkdir -p /app/.gatewaze-modules; \
     IFS=','; \
@@ -229,8 +230,8 @@ RUN mkdir -p node_modules/@gatewaze && \
     ln -sfn /app/packages/shared node_modules/@gatewaze/shared && \
     node -e 'console.log("shared resolves:", require.resolve("@gatewaze/shared/modules"))'
 
-# Runs as root: the entrypoint writes symlinks under / and .gitconfig under
-# the user's home. Override via the chart's worker.securityContext if needed.
+# Runs as root: the entrypoint writes symlinks under /.
+# Override via the chart's worker.securityContext if needed.
 
 # Health check - verify worker can connect to Redis
 HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
